@@ -9,7 +9,7 @@
 A lightweight BepInEx 6 (IL2CPP) plugin for **Edge of Eternity** (PC / Steam) that completely hides both the Windows OS cursor and the in-game custom software cursor when opening menus. Designed specifically for gamepad/controller players.
 
 ### Features
-- Hides the custom in-game cursor UI (`cursor`) instantly without flickering.
+- Completely hides both the custom cursor UI (`cursor`) and the Windows OS cursor that are forced to appear when opening menus.
 - Locks and hides the Windows OS cursor via Unity Harmony patches and Windows API (`ShowCursor`).
 - Event-driven (`Graphic.OnEnable`) design with zero per-frame object searching, ensuring **no FPS drops**.
 
@@ -40,7 +40,7 @@ Use at your own risk. This is an unofficial fan-made mod and is not affiliated w
 PC（Steam）版 **Edge of Eternity** 向けの軽量 BepInEx 6 (IL2CPP) プラグインです。コントローラープレイ時にメニューを開いた際、画面中央に強制表示されるゲーム独自の黄色いカーソルUIおよびWindows標準カーソルを完全に非表示にします。
 
 ### 特徴
-- メニュー開閉時に一瞬チラつく独自カーソルUI（`cursor`）とOS標準カーソルの両方を完全に消去します。
+- メニューを開いた際に強制的に表示される独自カーソルUI（`cursor`）とOS標準カーソルの両方を完全に消去します。
 - UnityのHarmonyフックとWindows API（`ShowCursor`）により、OSカーソルの表示・移動をロックします。
 - 毎フレームの重いオブジェクト検索を行わないイベント駆動設計（`Graphic.OnEnable`）のため、**フレームレート（FPS）への負荷がありません**。
 
