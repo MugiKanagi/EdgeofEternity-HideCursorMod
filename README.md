@@ -1,10 +1,10 @@
 # Edge of Eternity - Hide Cursor Mod (IL2CPP)
 
-[English](#english) | [日本語](#日本語)
+[English](#overview) | [日本語](#概要)
 
 ---
 
-## English
+## Overview
 
 A lightweight BepInEx 6 (IL2CPP) plugin for **Edge of Eternity** (PC / Steam) that completely hides both the Windows OS cursor and the in-game custom software cursor when opening menus. Designed specifically for gamepad/controller players.
 
@@ -35,7 +35,7 @@ Use at your own risk. This is an unofficial fan-made mod and is not affiliated w
 
 ---
 
-## 日本語
+## 概要
 
 PC（Steam）版 **Edge of Eternity** 向けの軽量 BepInEx 6 (IL2CPP) プラグインです。コントローラープレイ時にメニューを開いた際、画面中央に強制表示されるゲーム独自の黄色いカーソルUIおよびWindows標準カーソルを完全に非表示にします。
 
