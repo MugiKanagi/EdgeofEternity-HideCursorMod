@@ -29,7 +29,7 @@ A lightweight BepInEx 6 (IL2CPP) plugin for **Edge of Eternity** (PC / Steam) th
 - **Uninstallation:** Simply delete `HideCursor.dll` (and `HideCursor.ini`) from `BepInEx\plugins\`.
 
 ### Source Code & Transparency
-- For transparency and security verification, the complete source code is included in this repository (`Class1.cs`). Feel free to inspect or build it yourself.
+- For transparency and security verification, the complete source code is included in this repository (`HideCursor.cs`). Feel free to inspect or build it yourself.
 
 ### Disclaimer
 Use at your own risk. This is an unofficial fan-made mod and is not affiliated with Midgar Studio or Dear Villagers.
@@ -61,7 +61,7 @@ PC（Steam）版 **Edge of Eternity** 向けの軽量 BepInEx 6 (IL2CPP) プラ�
 - **アンインストール:** `BepInEx\plugins\` から `HideCursor.dll`（および `HideCursor.ini`）を削除するだけで元に戻ります。
 
 ### ソースコードと安全性について
-- プラグインの透明性と安全性を確認できるよう、ソースコードの全文（`Class1.cs`）を本リポジトリ内に公開しています。中身を確認したい方やご自身でビルドしたい方は自由にご参照ください。
+- プラグインの透明性と安全性を確認できるよう、ソースコードの全文（`HideCursor.cs`）を本リポジトリ内に公開しています。中身を確認したい方やご自身でビルドしたい方は自由にご参照ください。
 
 ### 免責事項
-本プラグインの使用は自己責任でお願いいたします。公式（Midgar Studio / Dear Villagers）とは一切関係のない非公式MODです。
+本プラグインの使用は自己責任でお願いいたします。公式（Midgar Studio / Dear Villagers）とは一切関係のない非公式Modです。
