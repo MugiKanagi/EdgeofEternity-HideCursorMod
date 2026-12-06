@@ -9,6 +9,7 @@ using BepInEx.Unity.IL2CPP;
 using HarmonyLib;
 using Il2CppInterop.Runtime.Injection;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -24,12 +25,9 @@ namespace HideCursorMod
     {
         public static ConfigEntry<FunctionKey> ToggleKey;
         public static bool IsHideEnabled = true;
-
         public static readonly Dictionary<int, Graphic> TrackedCursors = new Dictionary<int, Graphic>();
         public static readonly Dictionary<int, Color> OriginalColors = new Dictionary<int, Color>();
-
         public static CursorLockMode GameRequestedLockState = CursorLockMode.None;
-
         private static ConfigFile customConfig;
 
         public override void Load()
@@ -237,17 +235,46 @@ namespace HideCursorMod
         [DllImport("user32.dll", EntryPoint = "SetClassLongPtrW")]
         private static extern IntPtr SetClassLongPtr(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
 
+        [DllImport("user32.dll", EntryPoint = "GetClassLongPtrW")]
+        private static extern IntPtr GetClassLongPtr(IntPtr hWnd, int nIndex);
+
         private const int IDC_ARROW = 32512;
         private const int GCLP_HCURSOR = -12;
 
         private IntPtr cachedArrowCursor = IntPtr.Zero;
+        private IntPtr originalClassCursor = IntPtr.Zero;
+        private bool hasOriginalClassCursor = false;
         private bool wasKeyPressed = false;
         private bool wasShowingOS = false;
+
+        private UnityAction<Scene, LoadSceneMode> sceneLoadedHandler;
 
         void Start()
         {
             cachedArrowCursor = LoadCursor(IntPtr.Zero, IDC_ARROW);
-            ForceHideOSCursor();
+
+            // IL2CPP環境用のシーンロードイベント登録
+            sceneLoadedHandler = (UnityAction<Scene, LoadSceneMode>)OnSceneLoaded;
+            SceneManager.add_sceneLoaded(sceneLoadedHandler);
+
+            ForceHideOSCursor(true);
+        }
+
+        void OnDestroy()
+        {
+            // イベント解除
+            if (sceneLoadedHandler != null)
+            {
+                SceneManager.remove_sceneLoaded(sceneLoadedHandler);
+            }
+
+            // ウィンドウクラスカーソルを可能な範囲で復元
+            RestoreClassCursor();
+        }
+
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            Plugin.CleanupDeadCursors();
         }
 
         void Update()
@@ -275,43 +302,76 @@ namespace HideCursorMod
                 Cursor.visible = showOS;
             }
 
+            bool stateChanged = (showOS != wasShowingOS);
             if (showOS)
             {
-                ForceShowOSCursor(!wasShowingOS);
+                ForceShowOSCursor(stateChanged);
             }
             else
             {
-                ForceHideOSCursor();
+                ForceHideOSCursor(stateChanged);
             }
             wasShowingOS = showOS;
         }
 
-        private void ForceHideOSCursor()
+        private void ForceHideOSCursor(bool updateWindowClass)
         {
+            // 安全に -1 付近まで下げる（極端なマイナス値を防ぐ）
             int count = ShowCursor(false);
-            if (count < -1) ShowCursor(true);
+            if (count < -1)
+            {
+                ShowCursor(true);
+            }
+
+            if (updateWindowClass)
+            {
+                SetClassCursor(IntPtr.Zero);
+            }
             SetCursor(IntPtr.Zero);
         }
 
         private void ForceShowOSCursor(bool updateWindowClass)
         {
+            // 安全に最大回数制限付きで調整
             int count = ShowCursor(true);
-            while (count < 0)
+            int safety = 0;
+            while (count < 0 && safety < 5)
             {
                 count = ShowCursor(true);
+                safety++;
             }
-
             if (cachedArrowCursor != IntPtr.Zero)
             {
                 if (updateWindowClass)
                 {
-                    IntPtr hwnd = GetActiveWindow();
-                    if (hwnd != IntPtr.Zero)
-                    {
-                        SetClassLongPtr(hwnd, GCLP_HCURSOR, cachedArrowCursor);
-                    }
+                    SetClassCursor(cachedArrowCursor);
                 }
                 SetCursor(cachedArrowCursor);
+            }
+        }
+
+        /// ウィンドウクラスのカーソルを設定（初回に元ハンドルを退避）
+        private void SetClassCursor(IntPtr hCursor)
+        {
+            IntPtr hwnd = GetActiveWindow();
+            if (hwnd == IntPtr.Zero) return;
+            // 初回のみ元のハンドルを退避
+            if (!hasOriginalClassCursor)
+            {
+                originalClassCursor = GetClassLongPtr(hwnd, GCLP_HCURSOR);
+                hasOriginalClassCursor = true;
+            }
+            SetClassLongPtr(hwnd, GCLP_HCURSOR, hCursor);
+        }
+
+        /// 元のウィンドウクラスカーソルを復元
+        private void RestoreClassCursor()
+        {
+            if (!hasOriginalClassCursor) return;
+            IntPtr hwnd = GetActiveWindow();
+            if (hwnd != IntPtr.Zero)
+            {
+                SetClassLongPtr(hwnd, GCLP_HCURSOR, originalClassCursor);
             }
         }
 
@@ -321,7 +381,7 @@ namespace HideCursorMod
             {
                 return 0x70 + (int)key;
             }
-            return 0x77;
+            return 0x77; // F8 fallback
         }
     }
 }
